@@ -35,10 +35,36 @@ st.info(
 predictions_path = PROCESSED_DIR / "fixture_predictions.csv"
 
 if not predictions_path.exists():
-    st.warning(
-        "No predictions found yet. Run `python -m src.models.predict --fixtures "
-        "data/processed/upcoming_fixtures.csv` first."
-    )
+    # Hosted demo: the XGBoost pipeline runs on synthetic data, so the home page
+    # shows the real-data validation instead of synthetic fixture predictions.
+    market_path = PROCESSED_DIR / "model_vs_market_comparison.csv"
+    st.subheader("Real-data check: ELO model vs the betting market")
+    if market_path.exists():
+        market = pd.read_csv(market_path)
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Fixtures compared", len(market))
+        c2.metric("Same favorite as the market", f"{market['same_favorite'].mean():.0%}")
+        c3.metric("Mean abs. difference (home win %)", f"{market['abs_difference'].mean():.1f} pts")
+        chart_df = market.assign(fixture=market["home_team"] + " vs " + market["away_team"]).melt(
+            id_vars="fixture",
+            value_vars=["elo_implied_home_win_pct", "market_home_win_pct"],
+            var_name="source", value_name="home_win_pct",
+        )
+        chart_df["source"] = chart_df["source"].map(
+            {"elo_implied_home_win_pct": "ELO model", "market_home_win_pct": "Betting market"}
+        )
+        fig = px.bar(
+            chart_df, x="home_win_pct", y="fixture", color="source", barmode="group",
+            orientation="h", labels={"home_win_pct": "Home win probability (%)", "fixture": ""},
+            height=420,
+        )
+        st.plotly_chart(fig, use_container_width=True)
+        st.caption(
+            "ELO ratings are seeded from the official FIFA ranking and updated through 590 real "
+            "World Cup matches. The model never saw market odds, so this is an out-of-sample check."
+        )
+    st.info("Use the pages in the sidebar for match breakdowns, upsets, Monte Carlo group forecasts, "
+            "data quality checks and the calibration experiments.")
     st.stop()
 
 predictions = pd.read_csv(predictions_path)
