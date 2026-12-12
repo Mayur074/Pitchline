@@ -1,5 +1,7 @@
 # Pitchline
 
+**Live demo:** [pitchline-worldcup.streamlit.app](https://pitchline-worldcup.streamlit.app)
+
 Predicts FIFA World Cup 2026 match outcomes using a from-scratch ELO rating system built on **552 real, individually verified World Cup matches spanning 1990–2022**, plus every real match played at the 2026 tournament so far. Generates natural-language match previews using the Claude API.
 
 **Pitchline runs on real data — 36 years of it.** Every match result from nine World Cups (1990, 1994, 1998, 2002, 2006, 2010, 2014, 2018, 2022) was individually sourced and verified against Wikipedia, RSSSF, and other primary football statistics archives — group stage, knockout rounds, and finals, 590 real matches in total including 2026. Team ELO ratings are seeded from the real official FIFA World Ranking (June 11, 2026) and then updated chronologically through all 590 real results. Upcoming fixture predictions are benchmarked directly against real betting market probabilities pulled from a live sports data feed.
